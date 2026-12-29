@@ -1,0 +1,88 @@
+# grpc-typescript
+
+Build a Node.js gRPC server and a typed client from one Protobuf service. Unary calls return promises. Streams use `for await` in both directions. The transport runs on Node's HTTP/2 implementation and shares connections across services.
+
+**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Guide](GUIDE.md) · [Apache 2.0](LICENSE)
+
+## Try it locally
+
+```sh
+npm ci
+npm run demo
+```
+
+The demo generates TypeScript from [greeter.proto](examples/greeter.proto), compiles [greeter.mts](examples/greeter.mts), starts a server on a free loopback port, and exercises all four RPC modes. The first reply is `Hello, Ada!`. Both sides close when the demo finishes.
+
+## Share a service
+
+Run `npm pack` in this checkout. In an ESM TypeScript application, install the resulting tarball and the Protobuf runtime. Use NodeNext module resolution.
+
+```sh
+npm install /path/to/lakehouse-typescript-grpc-0.1.0.tgz buffers-protocol
+```
+
+Save this as `proto/hello.proto`.
+
+```proto
+syntax = "proto3";
+package hello.v1;
+
+message Request { string name = 1; }
+message Reply { string message = 1; }
+
+service Greeter {
+  rpc SayHello(Request) returns (Reply);
+}
+```
+
+Generate the message codecs and service definition.
+
+```sh
+npx grpc-typescript generate -I proto -o generated hello.proto
+```
+
+Use the same `Greeter` definition in the server and client. This example runs both in one process.
+
+```ts
+import { createClient, createServer } from "@lakehouse-typescript/grpc";
+import { Greeter } from "./generated/hello_grpc.js";
+
+const server = createServer().addService(Greeter, {
+  sayHello: ({ name }) => ({ message: "Hello, " + name + "!" }),
+});
+
+const channel = createClient(await server.listen(), { timeoutMs: 2000 });
+try {
+  const greeter = channel.bind(Greeter);
+  const reply = await greeter.sayHello({ name: "Ada" });
+  console.log(reply.message);
+} finally {
+  channel.close();
+  await server.close();
+}
+```
+
+## Calling conventions
+
+| RPC | Client input | Client result | Server handler receives |
+| --- | --- | --- | --- |
+| Unary | One request | Promise of one reply | One request |
+| Server streaming | One request | Async iterator of replies | One request |
+| Client streaming | Iterable or async iterable | Promise of one reply | Async iterable of requests |
+| Bidirectional | Iterable or async iterable | Async iterator of replies | Async iterable of requests |
+
+The [guide](GUIDE.md) covers generated and runtime schemas, call metadata, error details, deadlines, cancellation, compression, TLS, health checks, reflection and graceful shutdown.
+
+## Local checks
+
+| Command | Coverage |
+| --- | --- |
+| `npm run build` | ESM JavaScript and TypeScript declarations |
+| `npm test` | Strict types, streaming, HTTP/2 framing, TLS with OpenSSL, health, reflection, generators and interoperability with `@grpc/grpc-js` |
+| `npm run coverage` | Local line, branch and function coverage |
+| `npm run test:package` | Pack, install, generate, type-check and run in a fresh project. Set `PROTOC` to an executable path to include the plugin. |
+| `npm run test:go` | Upstream grpc-go client cases and calls against the Go interop service. Uses the Go toolchain and module cache. |
+| `npm run test:reflection` | Discover, describe and call the example through `grpcurl`. Uses `protoc` and `grpcurl` on PATH or the `PROTOC` and `GRPCURL` environment variables. |
+
+The implementation follows the [gRPC HTTP/2 protocol](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md) and the [interoperability test descriptions](https://github.com/grpc/grpc/blob/master/doc/interop-test-descriptions.md).
+

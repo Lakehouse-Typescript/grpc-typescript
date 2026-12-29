@@ -1,0 +1,73 @@
+{
+  "name": "@lakehouse-typescript/grpc",
+  "version": "0.1.0",
+  "description": "Typed gRPC clients, servers, streaming and Protobuf service generation for Node.js.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "keywords": [
+    "grpc",
+    "typescript",
+    "protobuf",
+    "http2",
+    "rpc",
+    "streaming"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./protobuf": {
+      "types": "./dist/protobuf.d.ts",
+      "default": "./dist/protobuf.js"
+    },
+    "./health": {
+      "types": "./dist/health.d.ts",
+      "default": "./dist/health.js"
+    },
+    "./reflection": {
+      "types": "./dist/reflection.d.ts",
+      "default": "./dist/reflection.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "grpc-typescript": "dist/cli.js",
+    "protoc-gen-grpc-ts": "dist/protoc.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "GUIDE.md",
+    "examples/greeter.proto",
+    "examples/greeter.mts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run check && node --test --test-timeout=20000 test/*.test.mjs",
+    "demo": "npm run build && node dist/cli.js generate -I examples -o examples/generated greeter.proto && tsc -p examples && node examples/out/greeter.mjs",
+    "coverage": "npm run build && node --experimental-test-coverage --test-coverage-include='dist/**/*.js' --test --test-timeout=20000 test/*.test.mjs",
+    "test:package": "node scripts/package.mjs",
+    "test:go": "npm run build && node scripts/go.mjs",
+    "format": "prettier --write src test scripts/*.mjs examples/*.mts package.json tsconfig*.json",
+    "prepack": "npm run build",
+    "test:reflection": "npm run build && node scripts/reflection.mjs"
+  },
+  "dependencies": {
+    "buffers-protocol": ">=0.4"
+  },
+  "devDependencies": {
+    "@grpc/grpc-js": ">=1.10",
+    "@grpc/proto-loader": ">=0.7",
+    "@types/node": ">=22.17",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+package demo.v1;
+
+message HelloRequest { string name = 1; }
+message HelloReply { string message = 1; }
+
+service Greeter {
+  rpc SayHello(HelloRequest) returns (HelloReply);
+  rpc CountDown(HelloRequest) returns (stream HelloReply);
+  rpc WelcomeAll(stream HelloRequest) returns (HelloReply);
+  rpc Chat(stream HelloRequest) returns (stream HelloReply);
+}
+
