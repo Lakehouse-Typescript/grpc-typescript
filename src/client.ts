@@ -198,6 +198,14 @@ async function* exchange(
     if (status !== 200 || !validContentType(headers["content-type"]))
       throw new GrpcError(Status.UNKNOWN, "Invalid gRPC response headers");
   } catch (cause) {
+    // A peer enforcing grpc-timeout can reset the stream during the same turn
+    // in which the local deadline timer becomes due.
+    if (
+      !completed &&
+      stream.rstCode === constants.NGHTTP2_CANCEL &&
+      Date.now() >= life.deadline
+    )
+      life.stop(new GrpcError(Status.DEADLINE_EXCEEDED, "Deadline exceeded"));
     life.signal.throwIfAborted();
     if (cause instanceof TypeError)
       throw new GrpcError(Status.INTERNAL, "Invalid response metadata", {

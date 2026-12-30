@@ -59,11 +59,15 @@ export async function frame<T>(
     });
   }
   if (data.length > max) throw tooLarge(max);
-  const zipped = mode !== "identity" && data.length > 0;
-  const body = zipped ? await compress[mode](data) : data;
-  if (body.length > 0xffffffff) throw tooLarge(0xffffffff);
+  // The compression flag is per message. Keep the original frame if the
+  // compressed payload would cost more bytes or exceed a peer's matching limit.
+  let body = data;
+  if (mode !== "identity" && data.length > (mode === "gzip" ? 20 : 8)) {
+    const candidate = await compress[mode](data);
+    if (candidate.length < data.length) body = candidate;
+  }
   const result = Buffer.allocUnsafe(5 + body.length);
-  result[0] = zipped ? 1 : 0;
+  result[0] = Number(body !== data);
   result.writeUInt32BE(body.length, 1);
   result.set(body, 5);
   return result;

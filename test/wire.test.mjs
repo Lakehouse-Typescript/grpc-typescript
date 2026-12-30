@@ -59,6 +59,30 @@ for (const mode of ["identity", "gzip", "deflate"]) {
   );
 }
 
+for (const mode of ["gzip", "deflate"]) {
+  test(
+    mode + " uses identity for expanding frames within a compressed stream",
+    async () => {
+      const input = [
+        Buffer.from([1, 2, 3, 4]),
+        Buffer.alloc(1024, 42),
+        Buffer.from(Array.from({ length: 64 }, (_, i) => i)),
+      ];
+      const output = await Promise.all(
+        input.map((value) => frame(value, bytes, mode, value.length)),
+      );
+      assert.deepEqual(
+        output.map((part) => part[0]),
+        [0, 1, 0],
+      );
+      for (const [i, part] of output.entries()) {
+        assert.ok(part.readUInt32BE(1) <= input[i].length);
+      }
+      assert.deepEqual(await decode([Buffer.concat(output)], mode), input);
+    },
+  );
+}
+
 test("malformed, partial and oversized payloads are rejected at a message boundary", async () => {
   const internal = { code: Status.INTERNAL };
   const resource = { code: Status.RESOURCE_EXHAUSTED };

@@ -58,7 +58,10 @@
     "test:go": "npm run build && node scripts/go.mjs",
     "format": "prettier --write src test scripts/*.mjs examples/*.mts package.json tsconfig*.json",
     "prepack": "npm run build",
-    "test:reflection": "npm run build && node scripts/reflection.mjs"
+    "test:reflection": "npm run build && node scripts/reflection.mjs",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "dependencies": {
     "buffers-protocol": ">=0.4"
@@ -67,6 +70,7 @@
     "@grpc/grpc-js": ">=1.10",
     "@grpc/proto-loader": ">=0.7",
     "@types/node": ">=22.17",
+    "oxlint": ">=1.95.0",
     "prettier": ">=3",
     "typescript": ">=5.9"
   }

@@ -94,6 +94,8 @@ Both sides accept `compression`, `maxSendBytes` and `maxReceiveBytes`. Choose `i
 
 The client accepts literal spaces at the edges of status messages for compatibility with Go peers. Use Node.js 22.17+ on the 22.x line or 24.2+ for this behavior.
 
+Compression is adaptive within each stream. Each message uses the negotiated compressor when it saves bytes and identity otherwise. This keeps small messages within matching send and receive limits on both peers.
+
 ### TLS and request preparation
 
 Pass Node HTTP/2 TLS options to configure certificates. Use the certificate's DNS name in the client target. For mutual TLS, set `requestCert: true`, `rejectUnauthorized: true` and the client CA on the server. Supply the client's `key` and `cert` in the channel's `tls` object. The handler receives the verified identity in `context.peerCertificate`.

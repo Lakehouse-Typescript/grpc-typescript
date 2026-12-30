@@ -259,6 +259,20 @@ test("deadline covers asynchronous call preparation", async (t) => {
   });
 });
 
+test("negotiated compression keeps exact-limit messages readable in both directions", async (t) => {
+  const payload = Buffer.from(Array.from({ length: 27 }, (_, i) => i));
+  for (const compression of ["gzip", "deflate"]) {
+    const options = {
+      compression,
+      maxSendBytes: payload.length,
+      maxReceiveBytes: payload.length,
+    };
+    const { api } = await setup(t, {}, options, options);
+    const values = [sample, payload, Buffer.alloc(payload.length)];
+    assert.deepEqual(await Array.fromAsync(api.chat(values)), values);
+  }
+});
+
 test("size limits apply to both peers in each direction including decompression", async (t) => {
   const large = Buffer.alloc(32768);
   const exhausted = { code: Status.RESOURCE_EXHAUSTED };

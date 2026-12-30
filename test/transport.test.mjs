@@ -60,6 +60,26 @@ function reply(stream, data, trailers = { "grpc-status": "0" }, head = ok) {
   stream.end(data);
 }
 
+test("a peer CANCEL at the deadline keeps the local timeout status", async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const api = await rawServer(t, (stream, h) => {
+    // The reset can arrive before Node runs the scheduled deadline callback.
+    now += Number(h.elapsed);
+    stream.close(constants.NGHTTP2_CANCEL);
+  });
+  for (const [elapsed, code] of [
+    [2999, Status.CANCELLED],
+    [3000, Status.DEADLINE_EXCEEDED],
+    [3001, Status.DEADLINE_EXCEEDED],
+  ]) {
+    await assert.rejects(
+      api.echo(input, { metadata: { elapsed: String(elapsed) } }),
+      { code },
+    );
+  }
+});
+
 test("peer trailers, missing status, resets, unsupported compression and HTTP failures remain distinct", async (t) => {
   const api = await rawServer(t, (stream, h) => {
     switch (h.case) {
