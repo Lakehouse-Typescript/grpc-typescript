@@ -1,10 +1,12 @@
-# grpc-typescript
+# gRPC TypeScript
 
 Build a Node.js gRPC server and a typed client from one Protobuf service. Unary calls return promises. Streams use `for await` in both directions. The transport runs on Node's HTTP/2 implementation and shares connections across services.
 
-**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Guide](GUIDE.md) · [Apache 2.0](LICENSE)
+**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Quick start](#try-it-locally) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/grpc-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try it locally
+
+Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -86,3 +88,8 @@ The [guide](GUIDE.md) covers generated and runtime schemas, call metadata, error
 
 The implementation follows the [gRPC HTTP/2 protocol](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md) and the [interoperability test descriptions](https://github.com/grpc/grpc/blob/master/doc/interop-test-descriptions.md).
 
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `grpc-typescript`.
+
+Run `node dist/cli.js generate -I examples -o generated greeter.proto` to generate the bundled service in `generated/`. With the package on your path, `protoc-gen-grpc-ts --help` shows how to use the compiler plugin instead.

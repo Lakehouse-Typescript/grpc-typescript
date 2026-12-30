@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -11,9 +12,20 @@ const help = [
   "  -I, --proto-path    Directory for imports (repeatable)",
   "  -o, --out-dir       Output directory (default: current directory)",
   "  -h, --help          Display usage",
+  "  --version           Print the package version",
+  "",
+  "Example:",
+  "  grpc-typescript generate -I proto -o generated hello.proto",
 ].join("\n");
 
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    const { version } = createRequire(import.meta.url)("../package.json") as {
+      version: string;
+    };
+    console.log(version);
+    return;
+  }
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -39,5 +51,12 @@ async function main() {
 
 main().catch((cause: unknown) => {
   console.error(cause instanceof Error ? cause.message : String(cause));
+  if (
+    cause instanceof Error &&
+    "code" in cause &&
+    cause.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+  ) {
+    console.error("Run grpc-typescript --help for usage.");
+  }
   process.exitCode = 1;
 });

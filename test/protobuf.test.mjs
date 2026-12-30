@@ -160,6 +160,18 @@ test("compiler diagnoses unsupported paths and unresolved symbols before writing
   );
 });
 
+test("protoc plugin handles help and version before decoding stdin", () => {
+  const run = (flag) =>
+    execFileSync(process.execPath, ["dist/protoc.js", flag], {
+      encoding: "utf8",
+      input: Buffer.from([0xff]),
+    });
+  const help = run("--help");
+  assert.match(help, /^Usage: protoc-gen-grpc-ts /);
+  assert.equal(run("-h"), help);
+  assert.match(run("--version").trim(), /^\d+\.\d+\.\d+/);
+});
+
 test("protoc plugin returns generated modules and reports errors on its binary response channel", () => {
   const path = "google/protobuf/compiler/plugin.proto";
   const schema = compileProtoFiles([
