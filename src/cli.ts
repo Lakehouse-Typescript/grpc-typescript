@@ -12,7 +12,7 @@ const help = [
   "  -I, --proto-path    Directory for imports (repeatable)",
   "  -o, --out-dir       Output directory (default: current directory)",
   "  -h, --help          Display usage",
-  "  --version           Print the package version",
+  "  --version           Print the installed version",
   "",
   "Example:",
   "  grpc-typescript generate -I proto -o generated hello.proto",

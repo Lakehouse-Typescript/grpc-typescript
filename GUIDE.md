@@ -1,5 +1,9 @@
 # Working with gRPC in TypeScript
 
+[Project overview](README.md) · [Quick start](README.md#try-it-locally) · [CLI](README.md#command-line)
+
+[Bindings](#bindings) · [Calls and streams](#calls-and-streams) · [Metadata, deadlines and errors](#metadata-deadlines-and-errors) · [Transport options](#transport-options)
+
 ## Bindings
 
 Generate both sides from the same source schema. The standalone generator accepts several input files and repeatable import roots.

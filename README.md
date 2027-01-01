@@ -17,6 +17,19 @@ The demo generates TypeScript from [greeter.proto](examples/greeter.proto), comp
 
 ## Install from source
 
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `grpc-typescript`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+Run `npm run` to list the other tools. For example, `npm run --silent cli:protoc-gen-grpc-ts -- --help` shows the options for `protoc-gen-grpc-ts`.
+
+### Test the npm archive
+
 From the repository root, install the local build and the Protobuf runtime in a temporary app. Use the installed CLI to generate bindings for the bundled greeter.
 
 ```sh

@@ -12,7 +12,7 @@ Read a binary CodeGeneratorRequest from stdin and write a CodeGeneratorResponse 
 
 Options:
   -h, --help  Show this help
-  --version   Print the package version
+  --version   Print the installed version
 
 Example:
   protoc --grpc-ts_out=generated orders.proto`);
