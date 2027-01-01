@@ -2,6 +2,14 @@
   "name": "@lakehouse-typescript/grpc",
   "version": "0.1.0",
   "description": "Typed gRPC clients, servers, streaming and Protobuf service generation for Node.js.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/grpc-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/grpc-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/grpc-typescript/issues"
+  },
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

@@ -2,7 +2,7 @@
 
 Build a Node.js gRPC server and a typed client from one Protobuf service. Unary calls return promises. Streams use `for await` in both directions. The transport runs on Node's HTTP/2 implementation and shares connections across services.
 
-**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Quick start](#try-it-locally) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/grpc-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/grpc-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try it locally
 
@@ -15,15 +15,25 @@ npm run demo
 
 The demo generates TypeScript from [greeter.proto](examples/greeter.proto), compiles [greeter.mts](examples/greeter.mts), starts a server on a free loopback port, and exercises all four RPC modes. The first reply is `Hello, Ada!`. Both sides close when the demo finishes.
 
-## Share a service
+## Install from source
 
-Run `npm pack` in this checkout. In an ESM TypeScript application, install the resulting tarball and the Protobuf runtime. Use NodeNext module resolution.
+From the repository root, install the local build and the Protobuf runtime in a temporary app. Use the installed CLI to generate bindings for the bundled greeter.
 
 ```sh
-npm install /path/to/lakehouse-typescript-grpc-0.1.0.tgz buffers-protocol
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz buffers-protocol
+(cd "$app" && npx grpc-typescript generate \
+  -I node_modules/@lakehouse-typescript/grpc/examples -o generated greeter.proto \
+  && ls generated)
 ```
 
-Save this as `proto/hello.proto`.
+The listing shows `greeter_pb.ts` for the messages and `greeter_grpc.ts` for the service.
+
+## Share a service
+
+In an ESM TypeScript app with both packages installed, use NodeNext module resolution. Save this as `proto/hello.proto`.
 
 ```proto
 syntax = "proto3";

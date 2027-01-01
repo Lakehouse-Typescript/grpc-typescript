@@ -40,16 +40,17 @@ export const bidi = factory("bidi");
 
 export interface Service<
   M extends Readonly<Record<string, Method>> = Readonly<Record<string, Method>>,
+  Name extends string = string,
 > {
-  readonly name: string;
+  readonly name: Name;
   readonly methods: M;
 }
 
 const identifier = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-export function defineService<const M extends Service["methods"]>(
-  name: string,
-  methods: M,
-): Service<M> {
+export function defineService<
+  const M extends Service["methods"],
+  Name extends string = string,
+>(name: Name, methods: M): Service<M, Name> {
   if (!name.split(".").every((part) => identifier.test(part)))
     throw new TypeError("Invalid service name: " + name);
   const used = new Set<string>();
@@ -109,40 +110,45 @@ export interface ServerContext extends CallContext {
 
 export type Source<T> = AsyncIterable<T> | Iterable<T>;
 type Awaitable<T> = T | PromiseLike<T>;
-type Input<M extends Method> = ReturnType<M["input"]["decode"]>;
-type Output<M extends Method> = ReturnType<M["output"]["decode"]>;
+/** One decoded request message, including for streaming RPCs. */
+export type MethodInput<M extends Method> = ReturnType<M["input"]["decode"]>;
+/** One decoded response message, including for streaming RPCs. */
+export type MethodOutput<M extends Method> = ReturnType<M["output"]["decode"]>;
 type Request<
   M extends Method,
   ClientSide extends boolean,
   K extends Kind = M["kind"],
 > = K extends "clientStream" | "bidi"
   ? ClientSide extends true
-    ? Source<Input<M>>
-    : AsyncIterable<Input<M>>
-  : Input<M>;
+    ? Source<MethodInput<M>>
+    : AsyncIterable<MethodInput<M>>
+  : MethodInput<M>;
 type Response<
   M extends Method,
   ClientSide extends boolean,
   K extends Kind = M["kind"],
 > = K extends "serverStream" | "bidi"
   ? ClientSide extends true
-    ? AsyncIterableIterator<Output<M>>
-    : Awaitable<Source<Output<M>>>
+    ? AsyncIterableIterator<MethodOutput<M>>
+    : Awaitable<Source<MethodOutput<M>>>
   : ClientSide extends true
-    ? Promise<Output<M>>
-    : Awaitable<Output<M>>;
+    ? Promise<MethodOutput<M>>
+    : Awaitable<MethodOutput<M>>;
+
+export type ClientCall<M extends Method> = (
+  request: Request<M, true>,
+  options?: CallOptions,
+) => Response<M, true>;
+export type Handler<M extends Method> = (
+  request: Request<M, false>,
+  context: ServerContext,
+) => Response<M, false>;
 
 export type Client<S extends Service> = {
-  readonly [P in keyof S["methods"]]: (
-    request: Request<S["methods"][P], true>,
-    options?: CallOptions,
-  ) => Response<S["methods"][P], true>;
+  readonly [P in keyof S["methods"]]: ClientCall<S["methods"][P]>;
 };
 export type Handlers<S extends Service> = {
-  [P in keyof S["methods"]]: (
-    request: Request<S["methods"][P], false>,
-    context: ServerContext,
-  ) => Response<S["methods"][P], false>;
+  [P in keyof S["methods"]]: Handler<S["methods"][P]>;
 };
 
 export function streamsIn(method: Method) {

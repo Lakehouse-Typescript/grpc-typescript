@@ -7,6 +7,10 @@ import {
   serverStream,
   bidi,
   type Codec,
+  type MethodInput,
+  type MethodOutput,
+  type Handler,
+  type ClientCall,
   type Handlers,
   type Client,
 } from "../src/index.js";
@@ -19,10 +23,12 @@ const service = defineService("example.Calculator", {
   count: serverStream(request, reply),
   chat: bidi(request, reply),
 });
+const serviceName: "example.Calculator" = service.name;
+const sizeHandler: Handler<typeof service.methods.size> = (input, context) => ({
+  result: context.signal.aborted ? 0 : input.name.length,
+});
 const implementation: Handlers<typeof service> = {
-  size: (input, context) => ({
-    result: context.signal.aborted ? 0 : input.name.length,
-  }),
+  size: sizeHandler,
   async sum(input) {
     let result = 0;
     for await (const item of input) result += item.name.length;
@@ -36,7 +42,15 @@ const implementation: Handlers<typeof service> = {
 const server = createServer().addService(service, implementation);
 const api: Client<typeof service> =
   createClient("localhost:50051").bind(service);
-const input = { name: "Ada" };
+const input: MethodInput<typeof service.methods.chat> = { name: "Ada" };
+const chat: ClientCall<typeof service.methods.chat> = api.chat;
+for await (const response of chat([input])) {
+  const decoded: MethodOutput<typeof service.methods.chat> = response;
+  console.log(serviceName, decoded.result);
+}
+// @ts-expect-error A response message contains a numeric result.
+const badMessage: MethodOutput<typeof service.methods.chat> = input;
+void badMessage;
 const size: number = (await api.size(input)).result;
 const total: number = (await api.sum([input])).result;
 for await (const item of api.count(input))
