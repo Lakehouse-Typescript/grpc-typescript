@@ -1,5 +1,5 @@
 {
-  "name": "@lakehouse-typescript/grpc",
+  "name": "grpc-protocol",
   "version": "0.1.0",
   "description": "Typed gRPC clients, servers, streaming and Protobuf service generation for Node.js.",
   "repository": {

@@ -1,4 +1,4 @@
-import { createClient, createServer } from "@lakehouse-typescript/grpc";
+import { createClient, createServer } from "grpc-protocol";
 import { Greeter } from "./generated/greeter_grpc.js";
 
 const server = createServer().addService(Greeter, {

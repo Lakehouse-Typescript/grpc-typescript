@@ -24,7 +24,7 @@ try {
   const [pkg] = JSON.parse(
     run("npm", ["pack", "--json", "--pack-destination", work], process.cwd()),
   );
-  assert.equal(pkg.name, "@lakehouse-typescript/grpc");
+  assert.equal(pkg.name, "grpc-protocol");
   assert.ok(
     pkg.files.every(
       ({ path }) => !path.startsWith("test/") && !path.startsWith("scripts/"),
@@ -77,9 +77,9 @@ try {
   writeFileSync(
     join(work, "consumer.mts"),
     [
-      'import { createClient, createServer } from "@lakehouse-typescript/grpc";',
-      'import { Health, HealthRegistry } from "@lakehouse-typescript/grpc/health";',
-      'import { loadSchema } from "@lakehouse-typescript/grpc/protobuf";',
+      'import { createClient, createServer } from "grpc-protocol";',
+      'import { Health, HealthRegistry } from "grpc-protocol/health";',
+      'import { loadSchema } from "grpc-protocol/protobuf";',
       'import { Greeter } from "./generated/greeter_grpc.js";',
       'const client = createClient("127.0.0.1:1");',
       "const api = client.bind(Greeter);",

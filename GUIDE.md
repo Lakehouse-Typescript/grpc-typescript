@@ -5,7 +5,7 @@
 Generate both sides from the same source schema. The standalone generator accepts several input files and repeatable import roots.
 
 ```sh
-npx grpc-typescript generate -I proto -I shared -o generated shop/v1/orders.proto
+./node_modules/.bin/grpc-typescript generate -I proto -I shared -o generated shop/v1/orders.proto
 ```
 
 For each input service, the generator writes a `_grpc.ts` module. The matching `_pb.ts` modules contain message codecs for that file and its imports. Compile these together using TypeScript's NodeNext module settings. A method named `GetOrder` becomes `getOrder` in TypeScript and retains its case on the wire. Numeric suffixes distinguish local names that coincide.
@@ -21,7 +21,7 @@ protoc -I proto --plugin=protoc-gen-grpc-ts=./node_modules/.bin/protoc-gen-grpc-
 For runtime loading, use the linked schema to bind a service by its fully qualified name.
 
 ```ts
-import { loadSchema, serviceFromSchema } from "@lakehouse-typescript/grpc/protobuf";
+import { loadSchema, serviceFromSchema } from "grpc-protocol/protobuf";
 
 const { schema } = await loadSchema(["shop/v1/orders.proto"], ["proto", "shared"]);
 const orders = serviceFromSchema(schema, "shop.v1.Orders");
@@ -30,7 +30,7 @@ const orders = serviceFromSchema(schema, "shop.v1.Orders");
 Use `generateBindings(schema, entries)` for in-memory generation. `messageCodec(schema, fullName)` selects one message. Existing codecs can also be used directly. Each codec provides `encode(value)` and `decode(bytes)`.
 
 ```ts
-import { defineService, unary, bidi } from "@lakehouse-typescript/grpc";
+import { defineService, unary, bidi } from "grpc-protocol";
 import { Request, Reply } from "./generated/hello_pb.js";
 
 const Greeter = defineService("hello.v1.Greeter", {
@@ -62,7 +62,7 @@ Use `for await` or `iterator.return()` to release a response stream when finishe
 Set `timeoutMs` on the channel or the call. A call can also supply a `deadline` as a Date or Unix milliseconds. The earlier limit wins. By default, the deadline is infinite. A deadline covers client preparation, transfer and application work. On the server, forward `context.deadline` and `context.signal` to downstream RPCs.
 
 ```ts
-import { GrpcError, Status } from "@lakehouse-typescript/grpc";
+import { GrpcError, Status } from "grpc-protocol";
 
 const greeter = channel.bind(Greeter);
 const controller = new AbortController();
@@ -102,7 +102,7 @@ Pass Node HTTP/2 TLS options to configure certificates. Use the certificate's DN
 
 ```ts
 import { readFileSync } from "node:fs";
-import { createClient, createServer } from "@lakehouse-typescript/grpc";
+import { createClient, createServer } from "grpc-protocol";
 
 const server = createServer({
   tls: { key: readFileSync("server.key"), cert: readFileSync("server.crt") },
@@ -128,7 +128,7 @@ A channel's `prepare` callback can be asynchronous. Each call receives its own m
 Register the [standard health service](https://github.com/grpc/grpc-proto/blob/master/grpc/health/v1/health.proto) before listening. The empty name represents overall health and starts as `SERVING`.
 
 ```ts
-import { Health, HealthRegistry, ServingStatus } from "@lakehouse-typescript/grpc/health";
+import { Health, HealthRegistry, ServingStatus } from "grpc-protocol/health";
 
 const health = new HealthRegistry();
 health.set("demo.v1.Greeter", ServingStatus.SERVING);
@@ -145,7 +145,7 @@ protoc -I examples --include_imports --descriptor_set_out=greeter.pb greeter.pro
 
 ```ts
 import { readFileSync } from "node:fs";
-import { addReflection } from "@lakehouse-typescript/grpc/reflection";
+import { addReflection } from "grpc-protocol/reflection";
 
 addReflection(server, readFileSync("greeter.pb"));
 ```

@@ -2,7 +2,7 @@
 
 Build a Node.js gRPC server and a typed client from one Protobuf service. Unary calls return promises. Streams use `for await` in both directions. The transport runs on Node's HTTP/2 implementation and shares connections across services.
 
-**@lakehouse-typescript/grpc** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/grpc-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+**grpc-protocol** · ESM · Node.js 22.17+ on the 22.x line or 24.2+ · [Quick start](#try-it-locally) · [Install from source](#install-from-source) · [CLI](#command-line) · [Guide](https://github.com/Lakehouse-Typescript/grpc-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try it locally
 
@@ -24,12 +24,12 @@ npm install
 app=$(mktemp -d)
 npm pack --silent --pack-destination "$app"
 npm --prefix "$app" install "$app"/*.tgz buffers-protocol
-(cd "$app" && npx grpc-typescript generate \
-  -I node_modules/@lakehouse-typescript/grpc/examples -o generated greeter.proto \
+(cd "$app" && ./node_modules/.bin/grpc-typescript generate \
+  -I node_modules/grpc-protocol/examples -o generated greeter.proto \
   && ls generated)
 ```
 
-The listing shows `greeter_pb.ts` for the messages and `greeter_grpc.ts` for the service.
+The listing shows `greeter_pb.ts` for the messages and `greeter_grpc.ts` for the service. Run the generator again for existing schemas to refresh the imports from `grpc-protocol`.
 
 ## Share a service
 
@@ -50,13 +50,13 @@ service Greeter {
 Generate the message codecs and service definition.
 
 ```sh
-npx grpc-typescript generate -I proto -o generated hello.proto
+./node_modules/.bin/grpc-typescript generate -I proto -o generated hello.proto
 ```
 
 Use the same `Greeter` definition in the server and client. This example runs both in one process.
 
 ```ts
-import { createClient, createServer } from "@lakehouse-typescript/grpc";
+import { createClient, createServer } from "grpc-protocol";
 import { Greeter } from "./generated/hello_grpc.js";
 
 const server = createServer().addService(Greeter, {
