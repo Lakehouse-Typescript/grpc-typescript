@@ -1,4 +1,4 @@
-# gRPC TypeScript
+# gRPC TypeScript - Build streaming clients and servers from Protobuf
 
 Build a Node.js gRPC server and a typed client from one Protobuf service. Unary calls return promises. Streams use `for await` in both directions. The transport runs on Node's HTTP/2 implementation and shares connections across services.
 
